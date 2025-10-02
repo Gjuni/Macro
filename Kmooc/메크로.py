@@ -12,11 +12,16 @@ load_dotenv()
 
 USER_ID = os.getenv("KMOOCMAIL")
 USER_PW = os.getenv("KMOOCPASSWORD")
-target_course_name = "AI활용 숏폼미디어크리에이터로 수익화하기"
+target_course_name = "Startup Business Planning"
 
 ## 스타트업 비즈니스 기획론 (7주차 완료)
+## Startup Business Planning
+
 ## 한국의 기업가와 기업가 정신 (안 넘어가짐;;)
-## AI활용 숏폼미디어크리에이터로 수익화하기
+## Korean Entrepreneurs and Entreprenuership
+
+## AI활용 숏폼미디어크리에이터로 수익화하기 (10주차 완료)
+## Make money as a short-form AI creator
 
 options = webdriver.ChromeOptions()
 options.add_argument("--start-maximized")
@@ -30,13 +35,10 @@ def parse_time_to_seconds(time_str):
         parts = list(map(int, time_str.split(":")))
         
         if len(parts) == 3:
-            # HH:MM:SS 형식
             return parts[0] * 3600 + parts[1] * 60 + parts[2]
         elif len(parts) == 2:
-            # MM:SS 형식 (21:32 = 21분 32초)
             return parts[0] * 60 + parts[1]
         elif len(parts) == 1:
-            # 단순 숫자 (초)
             return parts[0]
     except Exception as e:
         print(f"  ⚠️ 시간 파싱 오류: {time_str} - {e}")
@@ -57,7 +59,6 @@ def play_video_with_time(driver, total_seconds, time_display):
     """동영상 재생 및 완료 대기"""
     try:
         print(f"  ⏳ 새 창이 열렸습니다. Alert 자동 처리 대기 중...")
-        # time.sleep(1)
         
         # Alert 자동 처리 (이미 시청한 영상인 경우)
         try:
@@ -83,7 +84,7 @@ def play_video_with_time(driver, total_seconds, time_display):
             driver.execute_script("var video = document.querySelector('video'); if(video) video.play();")
             print(f"  ▶ 재생 시작 (JS)")
         
-        # 1. 자동 음소거
+        # 자동 음소거
         try:
             mute_result = driver.execute_script("""
                 var video = document.querySelector('video');
@@ -100,7 +101,7 @@ def play_video_with_time(driver, total_seconds, time_display):
         except Exception as e:
             print(f"  ⚠️ 음소거 오류: {e}")
         
-        # 2. 2배속 설정
+        # 2배속 설정
         speed_success = False
         try:
             speed_result = driver.execute_script("""
@@ -119,7 +120,7 @@ def play_video_with_time(driver, total_seconds, time_display):
         except Exception as e:
             print(f"  ⚠️ 2배속 설정 오류: {e}")
         
-        # 3. 모니터링 주기 설정 (2배속 성공 시 10초, 아니면 30초)
+        # 모니터링 주기 설정
         check_interval = 10 if speed_success else 30
         print(f"  ⏱️ 모니터링 주기: {check_interval}초")
 
@@ -127,17 +128,16 @@ def play_video_with_time(driver, total_seconds, time_display):
         print(f"  ⏰ 동영상 재생 모니터링 시작 (예상시간: {time_display} = {total_seconds}초)")
         
         video_ended = False
-        max_wait_time = total_seconds + 120  # 최대 대기 시간 (여유 2분)
+        max_wait_time = total_seconds + 120
         elapsed_time = 0
         last_current_time = 0
-        stuck_count = 0  # 재생이 멈춘 횟수 카운트
+        stuck_count = 0
         
         while elapsed_time < max_wait_time:
             time.sleep(check_interval)
             elapsed_time += check_interval
             
             try:
-                # JavaScript로 현재 재생 시간과 총 시간 확인
                 video_info = driver.execute_script("""
                     var video = document.querySelector('video');
                     if (video) {
@@ -157,10 +157,9 @@ def play_video_with_time(driver, total_seconds, time_display):
                     ended = video_info['ended']
                     paused = video_info['paused']
                     
-                    # 재생이 멈췄는지 확인
                     if current == last_current_time and not ended:
                         stuck_count += 1
-                        stuck_threshold = 2 if check_interval == 30 else 6  # 30초: 60초 대기, 10초: 60초 대기
+                        stuck_threshold = 2 if check_interval == 30 else 6
                         if stuck_count >= stuck_threshold:
                             print(f"    ⚠️ 재생이 멈춘 것 같습니다. 재생 재시도...")
                             driver.execute_script("var video = document.querySelector('video'); if(video) video.play();")
@@ -170,13 +169,11 @@ def play_video_with_time(driver, total_seconds, time_display):
                     
                     last_current_time = current
                     
-                    # 진행률 계산
                     if duration > 0:
                         progress = (current / duration) * 100
                         remaining = duration - current
                         print(f"    ⏱️ {format_seconds(current)} / {format_seconds(duration)} ({progress:.1f}%) - 남은시간: {format_seconds(remaining)}")
                         
-                        # 95% 이상 재생되면 완료로 간주
                         if progress >= 100 or current >= duration:
                             print(f"    ✅ 동영상 100% 이상 재생 완료")
                             video_ended = True
@@ -184,7 +181,6 @@ def play_video_with_time(driver, total_seconds, time_display):
                     else:
                         print(f"    ⏱️ {format_seconds(current)} 재생 중... (총 시간: {time_display})")
                         
-                        # duration이 없을 경우 예상 시간과 비교
                         if total_seconds > 0 and current >= total_seconds:
                             print(f"    ✅ 예상 시간의 100% 이상 재생 완료")
                             video_ended = True
@@ -265,25 +261,93 @@ try:
             
             for idx, row in enumerate(rows, start=1):
                 try:
-                    title_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(1)")
-                    progress_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(5)")
+                    # 행 구조 파악: td:nth-child(2)에 링크가 있는지 먼저 확인
+                    is_first_lecture = False
+                    title_cell = None
+                    title_text = ""
                     
-                    title_text = title_cell.text.strip()
-                    progress_text = progress_cell.text.strip()
-                    
-                    # 동영상 시간 정보 가져오기 (2번째 컬럼)
                     try:
-                        content_length_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(2)")
-                        video_time_str = content_length_cell.text.strip()
-                        video_seconds = parse_time_to_seconds(video_time_str)
-                        print(f"{idx}. {title_text} - {progress_text} (시간: {video_time_str} = {video_seconds}초)")
-                    except Exception as e:
-                        video_seconds = 300  # 기본값 5분
-                        video_time_str = "알 수 없음"
-                        print(f"{idx}. {title_text} - {progress_text} (시간: {video_time_str})")
+                        # td:nth-child(2)에 링크가 있는지 확인 (챕터 첫 강좌)
+                        second_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(2)")
+                        second_cell_link = second_cell.find_elements(By.TAG_NAME, "a")
+                        if second_cell_link:
+                            title_cell = second_cell
+                            title_text = second_cell.text.strip()
+                            is_first_lecture = True
+                    except:
+                        pass
                     
-                    if progress_text != "100%":
-                        print(f"🎯 미완료: {title_text}")
+                    # td:nth-child(2)에 링크가 없으면 td:nth-child(1) 확인
+                    if not is_first_lecture:
+                        try:
+                            first_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(1)")
+                            first_cell_link = first_cell.find_elements(By.TAG_NAME, "a")
+                            if first_cell_link:
+                                title_cell = first_cell
+                                title_text = first_cell.text.strip()
+                        except:
+                            pass
+                    
+                    # 강의 링크를 찾지 못한 경우 스킵
+                    if not title_cell or not title_text:
+                        continue
+                    
+                    # 진행률 확인: 챕터 첫 강좌는 td:nth-child(6), 나머지는 td:nth-child(5)
+                    progress_text = None
+                    progress_column = None
+                    
+                    if is_first_lecture:
+                        # 챕터 첫 강좌: td:nth-child(6)에서 진행률 확인
+                        try:
+                            progress_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(6)")
+                            progress_text = progress_cell.text.strip()
+                            progress_column = 6
+                        except:
+                            print(f"{idx}. {title_text} - 진행률을 찾을 수 없음 (스킵)")
+                            continue
+                    else:
+                        # 일반 강좌/영어더빙: td:nth-child(5)에서 진행률 확인
+                        try:
+                            progress_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(5)")
+                            progress_text = progress_cell.text.strip()
+                            progress_column = 5
+                        except:
+                            print(f"{idx}. {title_text} - 진행률을 찾을 수 없음 (스킵)")
+                            continue
+                    
+                    # 동영상 시간 정보 가져오기
+                    video_seconds = 0
+                    video_time_str = "알 수 없음"
+                    
+                    # 챕터 첫 강좌는 3번, 일반 강좌는 2번 컬럼에서 시간 확인
+                    time_columns = [3, 2, 4] if is_first_lecture else [2, 3, 4]
+                    
+                    for col_num in time_columns:
+                        try:
+                            content_length_cell = row.find_element(By.CSS_SELECTOR, f"td:nth-child({col_num})")
+                            temp_time_str = content_length_cell.text.strip()
+                            temp_seconds = parse_time_to_seconds(temp_time_str)
+                            
+                            # 유효한 시간값인지 확인
+                            if temp_seconds > 0 and ':' in temp_time_str:
+                                video_time_str = temp_time_str
+                                video_seconds = temp_seconds
+                                lecture_type = "챕터첫강좌" if is_first_lecture else "일반강좌"
+                                print(f"{idx}. {title_text} - {progress_text} [{lecture_type}] [진행률컬럼:{progress_column}] (시간: {video_time_str} = {video_seconds}초, 시간컬럼:{col_num})")
+                                break
+                        except:
+                            continue
+                    
+                    # 유효한 시간을 찾지 못한 경우
+                    if video_seconds == 0:
+                        video_seconds = 1800  # 기본값 30분
+                        lecture_type = "챕터첫강좌" if is_first_lecture else "일반강좌"
+                        print(f"{idx}. {title_text} - {progress_text} [{lecture_type}] [진행률컬럼:{progress_column}] (시간: {video_time_str}, 기본값 30분 사용)")
+                    
+                    if progress_text == "77.63%" :
+                        continue
+                    elif progress_text != "100%":
+                        print(f"🎯 미완료: {title_text} (진행률: {progress_text})")
                         
                         try:
                             title_link = title_cell.find_element(By.TAG_NAME, "a")
@@ -291,10 +355,10 @@ try:
                             title_link.click()
                             print(f"▶ 강의 실행")
                             
-                            # 새 창이 열릴 때까지 대기 (최대 10초)
+                            # 새 창이 열릴 때까지 대기
                             print(f"  ⏳ 새 창 열리는 중...")
                             new_window = None
-                            for i in range(20):  # 10초 동안 0.5초마다 체크
+                            for i in range(20):
                                 time.sleep(0.5)
                                 if len(driver.window_handles) > 1:
                                     for handle in driver.window_handles:
