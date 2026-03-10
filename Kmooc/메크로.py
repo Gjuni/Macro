@@ -12,16 +12,18 @@ load_dotenv()
 
 USER_ID = os.getenv("KMOOCMAIL")
 USER_PW = os.getenv("KMOOCPASSWORD")
-target_course_name = "Startup Business Planning"
+target_course_name = "Artificial intelligence and social venture business model"
 
-## 스타트업 비즈니스 기획론 (7주차 완료)
-## Startup Business Planning
+## money making financial managemen
 
-## 한국의 기업가와 기업가 정신 (안 넘어가짐;;)
-## Korean Entrepreneurs and Entreprenuership
+## Artificial intelligence and social venture business model
 
-## AI활용 숏폼미디어크리에이터로 수익화하기 (10주차 완료)
-## Make money as a short-form AI creator
+## Diversity Strategy for Innovative Management
+
+## Understanding and Application of Risk Management
+
+## Fundamentals of Big Data Analytics: Concepts, Techniques and Practices
+
 
 options = webdriver.ChromeOptions()
 options.add_argument("--start-maximized")
@@ -344,9 +346,8 @@ try:
                         lecture_type = "챕터첫강좌" if is_first_lecture else "일반강좌"
                         print(f"{idx}. {title_text} - {progress_text} [{lecture_type}] [진행률컬럼:{progress_column}] (시간: {video_time_str}, 기본값 30분 사용)")
                     
-                    if progress_text == "77.63%" :
-                        continue
-                    elif progress_text != "100%":
+                    # 미완료 강의 판정 및 실행
+                    if not progress_text or progress_text != "100%":
                         print(f"🎯 미완료: {title_text} (진행률: {progress_text})")
                         
                         try:
