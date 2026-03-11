@@ -45,7 +45,7 @@ target_course_name = "강좌 이름 전체"
 
 ### 1️⃣ VS Code 설치
 
-[https://code.visualstudio.com](https://code.visualstudio.com) 에서 VS Code를 다운로드하여 설치합니다.
+[https://code.visualstudio.com](https://code.visualstudio.com) 에서 VS Code를 다운로드하여 설치.
 
 ---
 
