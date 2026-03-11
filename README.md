@@ -18,7 +18,7 @@
 <img width="218" height="181" alt="image" src="https://github.com/user-attachments/assets/df963f79-2d6b-4441-8933-176b1ccd6ef0" />
 
 ```env
-KMOOCMAIL=KMOOC= 이메일
+KMOOCMAIL= KMOOC 이메일
 KMOOCPASSWORD= 비밀번호
 ```
 
