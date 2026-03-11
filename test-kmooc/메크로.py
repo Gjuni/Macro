@@ -12,7 +12,7 @@ load_dotenv()
 
 USER_ID = os.getenv("KMOOCMAIL")
 USER_PW = os.getenv("KMOOCPASSWORD")
-target_course_name = "혁신 경영을 위한 다양성 전략"
+target_course_name = "빅데이터의 세계, 원리와 응용"
 
 ## money making financial managemen
 ## 돈 버는 재무관리
