@@ -12,16 +12,23 @@ load_dotenv()
 
 USER_ID = os.getenv("KMOOCMAIL")
 USER_PW = os.getenv("KMOOCPASSWORD")
-target_course_name = "Make money as a short-form AI creator"
+target_course_name = "혁신 경영을 위한 다양성 전략"
 
-## 스타트업 비즈니스 기획론 (7주차 완료)
-## Startup Business Planning
+## money making financial managemen
+## 돈 버는 재무관리
 
-## 한국의 기업가와 기업가 정신 (안 넘어가짐;;)
-## Korean Entrepreneurs and Entreprenuership
+## Artificial intelligence and social venture business model
+## 인공지능 기반 소셜벤처의 비즈니스 모델 개발
 
-## AI활용 숏폼미디어크리에이터로 수익화하기 (10주차 완료)
-## Make money as a short-form AI creator
+## Diversity Strategy for Innovative Management
+## 혁신 경영을 위한 다양성 전략
+
+## Understanding and Application of Risk Management
+## 리스크 관리의 이해 및 응용
+
+## Fundamentals of Big Data Analytics: Concepts, Techniques and Practices
+## 빅데이터의 세계, 원리와 응용
+
 
 options = webdriver.ChromeOptions()
 options.add_argument("--start-maximized")
@@ -244,7 +251,7 @@ try:
             menu = WebDriverWait(driver, 8).until(EC.presence_of_element_located((By.CSS_SELECTOR, sel)))
             driver.execute_script("arguments[0].click();", menu)
             print("✅ 메뉴 클릭")
-            time.sleep(3)
+            time.sleep(1)
             break
         except:
             continue
@@ -261,143 +268,114 @@ try:
             
             for idx, row in enumerate(rows, start=1):
                 try:
-                    # 행 구조 파악: td:nth-child(2)에 링크가 있는지 먼저 확인
-                    is_first_lecture = False
                     title_cell = None
-                    title_text = ""
-                    
-                    try:
-                        # td:nth-child(2)에 링크가 있는지 확인 (챕터 첫 강좌)
-                        second_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(2)")
-                        second_cell_link = second_cell.find_elements(By.TAG_NAME, "a")
-                        if second_cell_link:
-                            title_cell = second_cell
-                            title_text = second_cell.text.strip()
-                            is_first_lecture = True
-                    except:
-                        pass
-                    
-                    # td:nth-child(2)에 링크가 없으면 td:nth-child(1) 확인
-                    if not is_first_lecture:
-                        try:
-                            first_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(1)")
-                            first_cell_link = first_cell.find_elements(By.TAG_NAME, "a")
-                            if first_cell_link:
-                                title_cell = first_cell
-                                title_text = first_cell.text.strip()
-                        except:
-                            pass
-                    
-                    # 강의 링크를 찾지 못한 경우 스킵
-                    if not title_cell or not title_text:
-                        continue
-                    
-                    # 진행률 확인: 챕터 첫 강좌는 td:nth-child(6), 나머지는 td:nth-child(5)
-                    progress_text = None
+                    progress_cell = None
+                    is_first_lecture = False
                     progress_column = None
-                    
-                    if is_first_lecture:
-                        # 챕터 첫 강좌: td:nth-child(6)에서 진행률 확인
+
+                    # 행 구조에 따라 강의 정보 탐색
+                    try:
+                        # 패턴 1: 챕터 첫 강의 (td[2]에 링크, td[6]에 진행률)
+                        title_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(2)")
+                        title_cell.find_element(By.TAG_NAME, "a") # 링크 존재 확인
+                        progress_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(6)")
+                        is_first_lecture = True
+                        progress_column = 6
+                    except:
                         try:
-                            progress_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(6)")
-                            progress_text = progress_cell.text.strip()
-                            progress_column = 6
-                        except:
-                            print(f"{idx}. {title_text} - 진행률을 찾을 수 없음 (스킵)")
-                            continue
-                    else:
-                        # 일반 강좌/영어더빙: td:nth-child(5)에서 진행률 확인
-                        try:
+                            # 패턴 2: 일반 강의 (td[1]에 링크, td[5]에 진행률)
+                            title_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(1)")
+                            title_cell.find_element(By.TAG_NAME, "a") # 링크 존재 확인
                             progress_cell = row.find_element(By.CSS_SELECTOR, "td:nth-child(5)")
-                            progress_text = progress_cell.text.strip()
+                            is_first_lecture = False
                             progress_column = 5
                         except:
-                            print(f"{idx}. {title_text} - 진행률을 찾을 수 없음 (스킵)")
+                            # 비디오 강의 행이 아니면 건너뛰기
                             continue
+                    
+                    title_text = title_cell.text.strip()
+                    progress_text = progress_cell.text.strip()
                     
                     # 동영상 시간 정보 가져오기
                     video_seconds = 0
                     video_time_str = "알 수 없음"
                     
-                    # 챕터 첫 강좌는 3번, 일반 강좌는 2번 컬럼에서 시간 확인
-                    time_columns = [3, 2, 4] if is_first_lecture else [2, 3, 4]
-                    
-                    for col_num in time_columns:
-                        try:
-                            content_length_cell = row.find_element(By.CSS_SELECTOR, f"td:nth-child({col_num})")
-                            temp_time_str = content_length_cell.text.strip()
-                            temp_seconds = parse_time_to_seconds(temp_time_str)
-                            
-                            # 유효한 시간값인지 확인
-                            if temp_seconds > 0 and ':' in temp_time_str:
-                                video_time_str = temp_time_str
-                                video_seconds = temp_seconds
-                                lecture_type = "챕터첫강좌" if is_first_lecture else "일반강좌"
-                                print(f"{idx}. {title_text} - {progress_text} [{lecture_type}] [진행률컬럼:{progress_column}] (시간: {video_time_str} = {video_seconds}초, 시간컬럼:{col_num})")
-                                break
-                        except:
-                            continue
-                    
-                    # 유효한 시간을 찾지 못한 경우
-                    if video_seconds == 0:
+                    # "콘텐츠 길이" 컬럼에서 시간 정보 가져오기
+                    time_col = 3 if is_first_lecture else 2
+                    try:
+                        content_length_cell = row.find_element(By.CSS_SELECTOR, f"td:nth-child({time_col})")
+                        video_time_str = content_length_cell.text.strip()
+                        video_seconds = parse_time_to_seconds(video_time_str)
+                    except:
+                        pass # 시간 못찾아도 기본값으로 진행
+
+                    lecture_type = "챕터첫강좌" if is_first_lecture else "일반강좌"
+                    print_str = f"{idx}. {title_text} - {progress_text} [{lecture_type}] [진행률컬럼:{progress_column}]"
+
+                    if video_seconds > 0:
+                        print(f"{print_str} (시간: {video_time_str} = {video_seconds}초)")
+                    else:
                         video_seconds = 1800  # 기본값 30분
-                        lecture_type = "챕터첫강좌" if is_first_lecture else "일반강좌"
-                        print(f"{idx}. {title_text} - {progress_text} [{lecture_type}] [진행률컬럼:{progress_column}] (시간: {video_time_str}, 기본값 30분 사용)")
+                        print(f"{print_str} (시간: {video_time_str}, 기본값 30분 사용)")
                     
-                    if progress_text != "100%":
-                        print(f"🎯 미완료: {title_text} (진행률: {progress_text})")
+                    # 미완료 강의 판정 및 실행
+                    if progress_text.strip() == "100%":
+                        print(f"  -> ✅ 완료됨, 건너뜁니다.")
+                        continue
+
+                    print(f"  -> 🎯 미완료, 재생합니다.")
+                    
+                    try:
+                        title_link = title_cell.find_element(By.TAG_NAME, "a")
+                        main_window = driver.current_window_handle
+                        title_link.click()
+                        print(f"▶ 강의 실행")
                         
-                        try:
-                            title_link = title_cell.find_element(By.TAG_NAME, "a")
-                            main_window = driver.current_window_handle
-                            title_link.click()
-                            print(f"▶ 강의 실행")
-                            
-                            # 새 창이 열릴 때까지 대기
-                            print(f"  ⏳ 새 창 열리는 중...")
-                            new_window = None
-                            for i in range(20):
-                                time.sleep(0.5)
-                                if len(driver.window_handles) > 1:
-                                    for handle in driver.window_handles:
-                                        if handle != main_window:
-                                            new_window = handle
-                                            break
-                                    if new_window:
+                        # 새 창이 열릴 때까지 대기
+                        print(f"  ⏳ 새 창 열리는 중...")
+                        new_window = None
+                        for i in range(20):
+                            time.sleep(0.5)
+                            if len(driver.window_handles) > 1:
+                                for handle in driver.window_handles:
+                                    if handle != main_window:
+                                        new_window = handle
                                         break
+                                if new_window:
+                                    break
+                        
+                        if new_window:
+                            driver.switch_to.window(new_window)
+                            print(f"  ✅ 새 창으로 자동 전환 완료")
+                        else:
+                            print(f"  ⚠️ 새 창을 찾을 수 없습니다")
+                            continue
+                        
+                        # 동영상 재생
+                        if play_video_with_time(driver, video_seconds, video_time_str):
+                            # 창 닫기
+                            driver.close()
+                            driver.switch_to.window(main_window)
                             
-                            if new_window:
-                                driver.switch_to.window(new_window)
-                                print(f"  ✅ 새 창으로 자동 전환 완료")
-                            else:
-                                print(f"  ⚠️ 새 창을 찾을 수 없습니다")
-                                continue
+                            # 페이지 새로고침
+                            print(f"  🔄 페이지 새로고침...")
+                            driver.refresh()
+                            time.sleep(1)
                             
-                            # 동영상 재생
-                            if play_video_with_time(driver, video_seconds, video_time_str):
-                                # 창 닫기
+                            print("🔄 다음 강의 탐색...\n")
+                            time.sleep(1)
+                        else:
+                            try:
                                 driver.close()
                                 driver.switch_to.window(main_window)
-                                
-                                # 페이지 새로고침
-                                print(f"  🔄 페이지 새로고침...")
-                                driver.refresh()
-                                time.sleep(3)
-                                
-                                print("🔄 다음 강의 탐색...\n")
-                                time.sleep(2)
-                            else:
-                                try:
-                                    driver.close()
-                                    driver.switch_to.window(main_window)
-                                except:
-                                    pass
-                            
-                            incomplete_found = True
-                            break
-                        except Exception as e:
-                            print(f"  ⚠️ 강의 실행 오류: {e}")
-                            continue
+                            except:
+                                pass
+                        
+                        incomplete_found = True
+                        break
+                    except Exception as e:
+                        print(f"  ⚠️ 강의 실행 오류: {e}")
+                        continue
                 except Exception as e:
                     print(f"  ⚠️ 행 처리 오류: {e}")
                     continue
