@@ -1,0 +1,13 @@
+{
+  "user_id": "20200000",
+  "user_password": "여기에_비밀번호",
+  "interval_min": 0.5,
+  "interval_max": 2.0,
+  "pause_chance": 0.08,
+  "pause_min": 3.0,
+  "pause_max": 7.0,
+  "courses": [
+    { "sbj_no": "HALF0202", "dcls_no": "1" },
+    { "sbj_no": "학수번호2차", "dcls_no": "분반2차" }
+  ]
+}

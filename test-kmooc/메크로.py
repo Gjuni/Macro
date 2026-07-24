@@ -12,10 +12,14 @@ load_dotenv()
 
 USER_ID = os.getenv("KMOOCMAIL")
 USER_PW = os.getenv("KMOOCPASSWORD")
-target_course_name = "빅데이터의 세계, 원리와 응용"
+target_course_name = "돈 버는 재무관리"
 
 ## money making financial managemen
 ## 돈 버는 재무관리
+
+## Fundamentals of Big Data Analytics: Concepts, Techniques and Practices
+## 빅데이터의 세계, 원리와 응용
+
 
 ## Artificial intelligence and social venture business model
 ## 인공지능 기반 소셜벤처의 비즈니스 모델 개발
@@ -25,9 +29,6 @@ target_course_name = "빅데이터의 세계, 원리와 응용"
 
 ## Understanding and Application of Risk Management
 ## 리스크 관리의 이해 및 응용
-
-## Fundamentals of Big Data Analytics: Concepts, Techniques and Practices
-## 빅데이터의 세계, 원리와 응용
 
 
 options = webdriver.ChromeOptions()

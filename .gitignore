@@ -1,3 +1,12 @@
 /.env
 /Kmooc/venv
 /test-kmooc/venv
+
+# sugang - 민감정보(학번/비번/쿠키) 및 빌드 산출물
+/sugang/Packet.txt
+/sugang/config.json
+/sugang/venv/
+/sugang/dist/
+/sugang/build/
+/sugang/*.spec
+__pycache__/
